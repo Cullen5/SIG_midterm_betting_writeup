@@ -1,4 +1,4 @@
-# steady-finch in the SIG Predictions Cup
+# How I won the SIG Predictions Cup
 
 By [Cullen Campana](https://www.linkedin.com/in/cullen-campana-18b282270/)
 
@@ -10,6 +10,10 @@ By [Cullen Campana](https://www.linkedin.com/in/cullen-campana-18b282270/)
 I (steady-finch-4087) took part in SIG's (Susquehanna's) prediction market on the 2026 midterm elections, and it was a blast. SIG gave everyone who signed up $100,000 of play money and contracts on the outcomes of all the US midterm races for the Senate, House, governors and chamber control, 237 contracts in all. Rankings were purely based on final balance after everything settled, with $30k for first, $5k for second and $2.5k for third. About 1,970 people took part. I finished first, with $1,673,989 once everything settled on December 5.
 
 I was inspired to write up my side by Teun's (nimble-beacon) write-up [here](https://github.com/IHateVolatility/SIG-Prediction-Cup). Just like him, I was an avid user of Claude Code to accelerate the development, research and iteration of ideas in the competition.
+
+## Claude
+
+I believe effectively using the latest agentic tools is essential to being competitive in a competition like this. But you can't let it stop you from learning, and you have to drive the development and ideation yourself; otherwise an AI is just doing it all for you. Claude is an excellent research assistant and fact checker, and he is extremely fast at writing great code when used correctly. He doesn't understand some of the intuition or softer skills that go into data analysis or being a creative problem solver.
 
 ## The plan
 
@@ -32,9 +36,9 @@ In the first 2 days using this, I made about $415k: by the evening of October 2 
   <img src="figures/daily-light.png" alt="Change in my balance per day: +$637k in the first three days, small gains through October, +$350k on November 3-4, and +$215k at settlement">
 </picture>
 
-## Replays
+## Market making
 
-As people got used to the system and UI, the markets started to get more competitive and there was more quoting near the fair price. There were, however, still huge sweeps (single big orders) that would eat 10-20c deep into books, and these were the main moneymaker I found. I threw together a market making script that kept buy and sell orders resting on the book for others to trade against, quoting wide around the SIG mid (halfway between the best buy and sell prices) and undercutting other large orders. Some markets were very mispriced on SIG, but from the replays and the analysis I did on how the markets converged, I found SIG prices moved toward Kalshi's fair value extremely slowly. A 4c gap only closed about 15% in a day, and on near-certain races it didn't close at all. So buying mispriced markets and holding them only made marginal gains. It paid more to play into the delusions of the market and quote around a poorly priced market to capture the spread, with a bias against accidentally opening large positions against the Kalshi and Polymarket prices.
+As people got used to the system and UI, the markets started to get more competitive and there was more quoting near the fair price. There were, however, still huge sweeps (single big orders) that would eat 10-20c deep into books, and these were the main moneymaker I found. I threw together a market making script, quoting wide around the SIG mid and undercutting other large orders. Some markets were very mispriced on SIG, but from the replays and the analysis I did on how the markets converged, I found SIG prices moved toward Kalshi's fair value very slowly. A 4c gap only closed about 15% in a day, and on near-certain races it didn't close at all. So buying mispriced markets and holding them only made marginal gains. It paid more to play into the delusions of the market and quote around a poorly priced market to capture the spread, with a bias against accidentally opening large positions against the Kalshi and Polymarket prices.
 
 I did some quick math on this early on. Buying a near-certain market at a 20% guaranteed return works out to about 0.6% a day until settlement, and over the first days of market making my balance had been growing about 2% a day. It was clear that using all my capital to market make was the optimal path for now, so I kept my cash fluid and let the flow come to me at a favorable price. It slowed down later, to about 1% a day from October 9 to 24, but that was still nearly twice what holding would have paid.
 
@@ -50,12 +54,10 @@ Here are the same four days (October 5-9) replayed under different rules. A ladd
 </picture>
 
 What I learned from it:
-- Tight quoting in quiet hours made nothing. Everything I tried came out between −$360 and +$100 an hour.
 - The money was in the sweeps. The first weekend had 229 sweeps that paid $2.45M to resting orders, and I had almost nothing 7.5 to 12.5c away from the mid, where other people made about $437k.
-- My safety filters were costing me. Widening my quotes when Kalshi disagreed and a minimum-edge rule cost over $40k in the replay, so I dropped them.
-- Fancier market making did worse than simple rules. I trained an adaptive quoter that picked the price and size for every market each cycle from learned fill and value models. In two separate test windows it made less than the plain ladder of fixed sizes I ended up with (below). Its models were too optimistic about where it would get filled, and it cancelled and re-placed orders twice as often as the ladder, so most of its orders never sat long enough in the queue to get hit. Orders that sat still and waited for the sweeps beat it.
+- Fancier market making did worse than simple rules. I trained an adaptive quoter that picked the price and size for every market each cycle from learned fill and value models. In two separate test windows it made less than the plain ladder. Its models were too optimistic about where it would get filled, and it cancelled and re-placed orders twice as often as the ladder, so most of its orders never sat long enough in the queue to get hit. Orders that sat still and waited for the sweeps beat it.
 
-The ladder I ended up with was 2k, 5k, 30k, 90k and 50k shares at 1 to 5 cents from the mid, plus 20k to 50k shares 10 to 30 cents out, where the sweeps landed. It beat the script I was running live in two separate test windows, by $37.6k and $19.5k, so I switched to it. This changed slightly a few more times over the next week and a half.
+The ladder I ended up with had small orders close to the mid and big ones 10 to 30 cents out, where the sweeps landed. It beat the script I was running live in both test windows, so I switched to it. This changed slightly a few more times over the next week and a half.
 
 ## The dashboard
 
@@ -85,8 +87,6 @@ Two of the charts I sent to SIG:
 <img src="figures/sig_window_match.png" alt="sunny-acorn's gains against the losing accounts' losses, and their trade counts, in each five-minute window">
 
 *Five-minute windows. Left: what sunny-acorn gained against what the losing accounts lost in the same window, close to dollar for dollar. Right: their new trades per window rise and fall together (correlation 0.78).*
-
-I also tried something more direct. I put quotes in the middle of the spread, on both sides of every market it was using. The first time, the pairs stopped for about six minutes and then moved over to markets I hadn't covered. The second time I covered all of them, the pairs stopped again and started back up two seconds after I cancelled my quotes. Most of the time it left a market about half a second after my quote showed up. That pretty much settled it for me.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="figures/sunny-dark.png">
@@ -134,7 +134,7 @@ The answer was pretty obvious once I saw it. If Republicans won the Senate, calm
   <img src="figures/endgame-light.png" alt="Chance of first place by bet and size on October 17: Democrats keep the Senate 50% at $893k, Texas 45%, Michigan 43%, doing nothing 0.3%">
 </picture>
 
-So that's what I did. On October 18 the simulations put a $600k bet against the Republicans winning the Senate at expected winnings from competition placement of about $14k, with a 44% chance of placing first and 15% of second. (I didn't give third place any value, because I like to win, so I was biased toward winning outright or not at all. There's a saying in my family: second place is the first loser :)) To fund it I turned off most of my market making and closed about 150 positions. On October 26 I bought by hand about 400k YES on Democrats and 530k NO on Republicans at about 65c, around $610k in one go. By November 1 I held about 1.4 million shares that paid out if Democrats held the Senate and only about $12k in cash, and the simulations had me at a 52% chance of first. If Democrats held the Senate I'd have about $1.43M, and if they didn't I'd be left with nothing. It was a calculated risk: statistically, it was the best position I could take.
+So that's what I did. (I didn't give third place any value, because I like to win, so I was biased toward winning outright or not at all. There's a saying in my family: second place is the first loser :)) To fund it I turned off most of my market making and closed about 150 positions. On October 26 I bought by hand about 400k YES on Democrats and 530k NO on Republicans at about 65c, around $610k in one go. By November 1 I held about 1.4 million shares that paid out if Democrats held the Senate and only about $12k in cash, and the simulations had me at a 52% chance of first. If Democrats held the Senate I'd have about $1.43M, and if they didn't I'd be left with nothing. It was a calculated risk: statistically, it was the best position I could take. (When I turned off my market making I had the most notional volume traded out of everyone in the competition)
 
 ## Election night
 
@@ -148,7 +148,7 @@ Democrats won the Senate, and by the early morning Kalshi had it at 99.6c.
 
 ## steady-ember and Mississippi
 
-On the morning of November 4 I noticed steady-ember-8793 creeping up the board. Using the exact volume-matching method, I found it had made one bet on October 19 and hadn't traded since: about 1.6 million shares on Colom, the Democrat, winning the Mississippi Senate race, mostly bought around 20c, with only $300 left in cash. If Colom, the Democrat, won it would finish at $1,596,535, about $1,500 ahead of me.
+On the morning of November 4 I noticed steady-ember-8793 creeping up the board. Using the exact volume-matching method, I found it had made one bet on October 19 and hadn't traded since: about 1.6 million shares on Colom, the Democrat, winning the Mississippi Senate race, mostly bought around 20c, with only $300 left in cash. If Colom won it would finish at $1,596,535, about $1,500 ahead of me.
 
 So I simulated what to do about it. The best response was to move some money out of the Senate bet and into Mississippi, on the same side as steady-ember. If Colom won, every dollar there widened my lead, and if Hyde-Smith, the Republican incumbent, won, steady-ember would drop to almost nothing anyway, so I didn't need to worry about it. Between 10:08 and 11:13 UTC I sold another 45,240 Senate YES for $43k and put $70k into Mississippi. That turned a $1,500 deficit into a $16,500 lead if Colom won, and by the close, after the afternoon sweeps hit my 10c bids, it was $77k. Colom won by about 3,000 votes and Hyde-Smith conceded on November 11, so steady-ember finished second at $1,596,535, $77,454 behind me.
 
@@ -165,6 +165,7 @@ Settlement took a month. Mississippi settled within two days of the AP calling i
 
 My estimate of nimble-beacon for this outcome was about $1.55M, give or take $35k. His balance on the board on December 7 was $1,521,133, inside that range.
 
-## Claude
+## Final Notes
 
-I believe effectively using the latest agentic tools is essential to being competitive in a competition like this. But you can't let it stop you from learning, and you have to drive the development and ideation yourself; otherwise an AI is just doing it all for you. Claude is an excellent research assistant and fact checker, and he is extremely fast at writing great code when used correctly. He doesn't understand some of the intuition or softer skills that go into data analysis or being a creative problem solver.
+I had a great time and learned a lot from the competition and the research I did. I enjoyed every day, waking up and checking the dashboard and tools throughout the day as I did other work. It was immersive and I appreciated that SIG centred the competition on a real event. Thank you to all who participated and SIG for running the competition!
+
