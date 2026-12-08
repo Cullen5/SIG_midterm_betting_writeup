@@ -25,7 +25,7 @@ I blame the confusing UI for this. I think a lot of people logged in and wanted 
 
 My first fill came at 16:30 UTC. The biggest early one was on "Republicans win the Rhode Island Senate", a race Kalshi had near zero. Between 16:36 and 16:47 someone bought about 213,000 shares from me at 95 to 99c, and that night I bought most of them back at 7c, for about $205k of profit on that one market. The script was running by about 18:00. The account went from $100k to $289k by 18:28 UTC and to $405k by 22:15.
 
-In the first 2 days using this, I made about $415k: by the evening of October 2 my account was at $515k, 8th of 839 accounts. By the end of October 3 it was at $743k, and about $455k of the gain was realized P/L from trades I had already closed.
+In the first 2 days using this, I made about $415k: by the evening of October 2 my account was at $515k, 8th of the 839 accounts on the leaderboard at the time. By the end of October 3 it was at $743k, and about $455k of the gain was realized P/L from trades I had already closed.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="figures/daily-dark.png">
@@ -34,15 +34,15 @@ In the first 2 days using this, I made about $415k: by the evening of October 2 
 
 ## Replays
 
-As people got used to the system and UI, the markets started to get more competitive and there was more quoting near the fair price. There were, however, still huge sweeps (single big orders) that would eat 10-20c deep into books, and these were the main moneymaker I found. I threw together a market making script that kept buy and sell orders on the book for others to trade against, quoting wide around the SIG mid and undercutting other large orders. Some markets were very mispriced on SIG, but from the replays and the analysis I did on how the markets converged, I found SIG prices moved toward Kalshi's fair value extremely slowly. A 4c gap only closed about 15% in a day, and on near-certain races it didn't close at all. So buying mispriced markets and holding them only made marginal gains. It paid more to play into the delusions of the market and quote around a poorly priced market to capture the spread, with a bias against accidentally opening large positions against the Kalshi and Polymarket prices.
+As people got used to the system and UI, the markets started to get more competitive and there was more quoting near the fair price. There were, however, still huge sweeps (single big orders) that would eat 10-20c deep into books, and these were the main moneymaker I found. I threw together a market making script that kept buy and sell orders resting on the book for others to trade against (resting orders), quoting wide around the SIG mid (halfway between the best buy and sell prices on SIG) and undercutting other large orders. Some markets were very mispriced on SIG, but from the replays and the analysis I did on how the markets converged, I found SIG prices moved toward Kalshi's fair value extremely slowly. A 4c gap only closed about 15% in a day, and on near-certain races it didn't close at all. So buying mispriced markets and holding them only made marginal gains. It paid more to play into the delusions of the market and quote around a poorly priced market to capture the spread, with a bias against accidentally opening large positions against the Kalshi and Polymarket prices.
 
 I did some quick math on this early on. Buying a near-certain market at 20% guaranteed value works out to about 0.6% a day until settlement, and over the first days of market making my balance had been growing about 2% a day. It was clear that using all my capital to market make was the optimal path for now, so I kept my cash fluid and let the flow come to me at a favorable price. It slowed down later, to about 1% a day from October 9 to 24, but that was still nearly twice what holding would have paid.
 
-I was also biased against getting accidentally stuck in near-certain markets. I found some interesting dynamics there: one person buying $100k worth of 10c contracts forced market makers to buy a collective $900k of contracts as the other side of the trade. This led to some strange effects, where an aggressive buy could actually collapse the price as makers got stuck in large positions they wanted to close. I decided to stay away from this because it was quite unpredictable.
+I was also biased against getting accidentally stuck in near-certain markets. I found some interesting dynamics there. When someone buys YES, whoever sells it to them is forced to hold the other side, the NO, as their 'short'. So one person buying $100k worth of YES at 10c forced market makers to buy a collective $900k of NO at 90c. This led to some strange effects, where an aggressive buy could actually collapse the price as makers got stuck in large positions they wanted to close. I decided to stay away from this because it was quite unpredictable.
 
 Over the next few days I developed a book replay tool to replay orders on prospective quoting rules, allowing me to fine-tune my market making scripts for maximum realized P/L.
 
-Here are the same four days (October 5-9) replayed under different rules. The plain ladder would have made about twice what my live rules did, and each "safety" filter I added on top of it cost money.
+Here are the same four days (October 5-9) replayed under different rules. A ladder here means orders of fixed sizes stacked at several prices on each side of the mid. The plain ladder would have made about twice what my live rules did, and each "safety" filter I added on top of it cost money.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="figures/replays-dark.png">
@@ -51,11 +51,11 @@ Here are the same four days (October 5-9) replayed under different rules. The pl
 
 What I learned from it:
 - Tight quoting in quiet hours made nothing. Everything I tried came out between −$360 and +$100 an hour.
-- The money was in the sweeps. The first weekend had 229 sweeps that paid $2.45M to resting orders, and I had almost nothing 7.5 to 12.5c out, where other people made about $437k.
+- The money was in the sweeps. The first weekend had 229 sweeps that paid $2.45M to resting orders, and I had almost nothing 7.5 to 12.5c away from the mid, where other people made about $437k.
 - My safety filters were costing me. Widening my quotes when Kalshi disagreed and a minimum-edge rule cost over $40k in the replay, so I dropped them.
 - Fancier market making did worse than simple rules. I trained an adaptive quoter that picked the price and size for every market each cycle from learned fill and value models. In the same two test windows, it made $40-69k and $32-51k, against $98k and $55k for the plain ladder of fixed sizes I ended up with (below). Its models were too optimistic about where it would get filled, and it cancelled and re-placed orders twice as often as the ladder, so most of its orders never sat long enough in the queue to get hit. Orders that sat still and waited for the sweeps beat it.
 
-The ladder I ended up with was 2k, 5k, 30k, 90k and 50k shares at 1 to 5 cents. It beat the live loop in two separate test windows, by $37.6k and $19.5k, so I switched to it. This changed slightly a few more times over the next week and a half.
+The ladder I ended up with was 2k, 5k, 30k, 90k and 50k shares at 1 to 5 cents from the mid. It beat the script I was running live in two separate test windows, by $37.6k and $19.5k, so I switched to it. This changed slightly a few more times over the next week and a half.
 
 ## The dashboard
 
@@ -69,7 +69,7 @@ Here is what it looked like at the close on November 4. In the last six hours, r
 
 ## sunny-acorn
 
-On October 4 the leader was sunny-acorn-8216 at $877k, but something about their trading looked wrong. They had gone completely quiet: their trade count hadn't moved in about two days. Then on the evening of October 4, market activity and their trade volume suddenly exploded. It looked very off, so I investigated. Over about a two-hour period a very blatant pattern emerged: sunny-acorn was filling orders of exactly 15,000 shares by the hundreds, placing their own orders seconds before the takers would come in and making approximately $75 on every round trip. Overall market volume over this period was several times normal, and from 19:39 the 15,000-share orders were 70% of all shares traded and 59% of all dollars. To me this screamed that sunny-acorn was using a set of accounts to feed themselves profit, so I started compiling evidence and recorded fine-grained data from the period.
+On October 4 the leader was sunny-acorn-8216 at $877k, but something about their trading looked wrong. They had gone completely quiet: their trade count hadn't moved in about two days. Then on the evening of October 4, market activity and their trade volume suddenly exploded. It looked very off, so I investigated. Over about a two-hour period a very blatant pattern emerged: sunny-acorn was filling orders of exactly 15,000 shares by the hundreds, placing their own orders seconds before the takers would come in and making approximately $75 on every round trip. Overall market volume over this period was several times normal, and from 19:39 to 21:34 the 15,000-share orders were 74% of all shares traded. To me this screamed that sunny-acorn was using a set of accounts to feed themselves profit, so I started compiling evidence and recorded fine-grained data from the period.
 
 Here is what I came up with:
 - Between 19:39 and 20:15 UTC there were 811 orders of exactly 15,000 shares on 21 markets. They came in pairs: 383 times, a 15,000-share buy was answered by a 15,000-share sell on the same market, usually within a second, at a price $75 to $300 worse. That's 766 of the orders; the other 45 had no partner within a few seconds. The pairs lost $51.9k, and sunny-acorn gained $51,886 over the same 36 minutes. By 22:00 it was up $108k on the evening.
@@ -81,11 +81,11 @@ Two of the charts I sent to SIG:
 
 <img src="figures/sig_fingerprint.png" alt="The 15,000-share fingerprint: share of volume, one market's buy-sell pattern, and the machine timing of the round trips">
 
-*The fingerprint. Left: from 19:39 to 21:34, orders of exactly 15,000 shares were 74% of everything traded. Middle: 37 seconds on one market, buying 15,000 at 18c and selling 15,000 at 17.5c half a second later, over and over, losing $75 each time. Right: across 919 round trips the sell came a median 0.45 seconds after the buy, which is a machine, not a person.*
+*The fingerprint. Left: from 19:39 to 21:34, orders of exactly 15,000 shares were 74% of all shares traded. Middle: 37 seconds on one market, buying 15,000 at 18c and selling 15,000 at 17.5c half a second later, over and over, losing $75 each time. Right: across 919 round trips in the same two hours (the 383 pairs above are only the first 36 minutes), the sell came a median 0.45 seconds after the buy, which is a machine, not a person.*
 
 <img src="figures/sig_window_match.png" alt="sunny-acorn's gains against the losing accounts' losses, and their trade counts, in each five-minute window">
 
-*Five-minute windows. Left: what sunny-acorn gained against what the losing accounts lost in the same window, close to dollar for dollar. Right: their new trades per window rise and fall together (correlation 0.78).*
+*Five-minute windows. Left: what sunny-acorn gained against what the losing accounts lost in the same window, close to dollar for dollar. Right: their new trades per window rise and fall together (correlation 0.78; the 0.73 above is for gains and losses).*
 
 I also tried something more direct. I put quotes in the middle of the spread, on both sides of every market it was using. The first time, the pairs stopped for about six minutes and then moved over to markets I hadn't covered. The second time I covered all of them, the pairs stopped again and started back up two seconds after I cancelled my quotes. Most of the time it left a market about half a second after my quote showed up. That pretty much settled it for me.
 
@@ -135,11 +135,9 @@ The answer was pretty obvious once I saw it. If Republicans won the Senate, calm
   <img src="figures/endgame-light.png" alt="Chance of first place by bet and size on October 17: Democrats keep the Senate 50% at $893k, Texas 45%, Michigan 43%, doing nothing 0.3%">
 </picture>
 
-So that's what I did. On October 18 the simulations put a $600k bet against the Republicans winning the Senate at expected winnings from competition placement of about $14k, with a 44% chance of placing first and 15% of second. (I didn't give third place any value, because I like to win, so I was biased toward winning outright or not at all. There's a saying in my family: second place is the first loser :)) To fund it I turned off most of my market making and closed about 150 positions. On October 26 I bought by hand: 404,477 YES on Democrats at 65.8c on average and 528,409 NO on Republicans at 65.1c, about $610k in one go. By November 1 I had 555,514 YES and 866,100 NO and only about $12k in cash, and the simulations had me at a 52% chance of first. If Democrats held the Senate I'd have about $1.43M, and if they didn't I'd be left with nothing.
+So that's what I did. On October 18 the simulations put a $600k bet against the Republicans winning the Senate at expected winnings from competition placement of about $14k, with a 44% chance of placing first and 15% of second. (I didn't give third place any value, because I like to win, so I was biased toward winning outright or not at all. There's a saying in my family: second place is the first loser :)) To fund it I turned off most of my market making and closed about 150 positions. On October 26 I bought by hand: 404,477 YES on Democrats at 65.8c on average and 528,409 NO on Republicans at 65.1c, about $610k in one go. By November 1 I had 555,514 YES and 866,100 NO and only about $12k in cash, and the simulations had me at a 52% chance of first. If Democrats held the Senate I'd have about $1.43M, and if they didn't I'd be left with nothing. It was a calculated risk: statistically, it was the best position I could take.
 
 ## Election night
-
-Democrats won the Senate, and by the early morning Kalshi had it at 99.6c.
 
 <img src="figures/election_night_setup.jpg" alt="My desk on election night: live results and a countdown on the left monitor, Claude Code and the dashboard on the right">
 
@@ -147,11 +145,13 @@ Democrats won the Senate, and by the early morning Kalshi had it at 99.6c.
 
 Going into election night I noticed the liquidity was really thin, and I figured with people running latency arb and trading the election news there were bound to be some fat fingers, so I put stink bids (orders far from the price, waiting for a mistake) up again. Sure enough, the penny sweeps from opening day were back, with new accounts dumping likely winners for a few cents. I wanted cash to catch those, so between 01:08 and 01:28 UTC I sold 83,371 of my Senate YES at 95c, which raised $79k. I then put bids on the favorite in every market: 3.5c overnight, then 8c and 10 to 12c the next day. The bids at 3.5c and below only filled 17 times, but that was 185,158 shares for $5,831, and they made about $158k once those markets settled. The 10c bids the next afternoon made about another $63k.
 
+Democrats won the Senate, and by the early morning Kalshi had it at 99.6c.
+
 ## steady-ember and Mississippi
 
-On the morning of November 4 I noticed steady-ember-8793 creeping up the board. Using the exact volume-matching method, I found it had made one bet on October 19 and hadn't traded since: 925,806 YES on Democrats in the Mississippi Senate race and 670,430 NO on Republicans, mostly bought around 20c, with only $300 left in cash. If Colom won it would finish at $1,596,535, about $1,500 ahead of me.
+On the morning of November 4 I noticed steady-ember-8793 creeping up the board. Using the exact volume-matching method, I found it had made one bet on October 19 and hadn't traded since: 925,806 YES on Democrats in the Mississippi Senate race and 670,430 NO on Republicans, mostly bought around 20c, with only $300 left in cash. If Colom, the Democrat, won it would finish at $1,596,535, about $1,500 ahead of me.
 
-So I simulated what to do about it. The best response was to move some money out of the Senate bet and into Mississippi, on the same side as steady-ember. If Colom won, every dollar there widened my lead, and if Hyde-Smith won, steady-ember would drop to almost nothing anyway, so I didn't need to worry about it. Between 10:08 and 11:13 UTC I sold another 45,240 Senate YES for $43k and put $70k into Mississippi: 37,558 YES on Democrats and 50,368 NO on Republicans. That turned a $1,500 deficit into a $16,500 lead if Colom won, and by the close, with the last few fills, it was $77k. Colom won by about 3,000 votes and Hyde-Smith conceded on November 11, so steady-ember finished second at $1,596,535, $77,454 behind me.
+So I simulated what to do about it. The best response was to move some money out of the Senate bet and into Mississippi, on the same side as steady-ember. If Colom won, every dollar there widened my lead, and if Hyde-Smith, the Republican incumbent, won, steady-ember would drop to almost nothing anyway, so I didn't need to worry about it. Between 10:08 and 11:13 UTC I sold another 45,240 Senate YES for $43k and put $70k into Mississippi: 37,558 YES on Democrats and 50,368 NO on Republicans. That turned a $1,500 deficit into a $16,500 lead if Colom won, and by the close, with the last few fills, it was $77k. Colom won by about 3,000 votes and Hyde-Smith conceded on November 11, so steady-ember finished second at $1,596,535, $77,454 behind me.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="figures/mississippi-dark.png">
@@ -162,7 +162,7 @@ The other big competitor was nimble-beacon (Teun), and I watched him closely the
 
 ## How it ended
 
-Settlement took a month. Mississippi settled within two days of the AP calling it for Colom. In MN-01 the state certified Johnson's win by 324 votes on November 19, Finstad asked for a hand recount, and it finished on December 4 with Johnson still ahead by 317, which cost nimble-beacon his roughly 100,000 YES on Finstad. Senate control was the last of my positions to settle, on December 5, which put me at $1,673,989, and SIG emailed me that I had won.
+Settlement took a month. Mississippi settled within two days of the AP calling it for Colom. In MN-01 the state certified a win for Johnson, the Democrat, by 324 votes on November 19, Finstad, the Republican incumbent, asked for a hand recount, and it finished on December 4 with Johnson still ahead by 317, which cost nimble-beacon his roughly 100,000 YES on Finstad. Senate control was the last of my positions to settle, on December 5, which put me at $1,673,989, and SIG emailed me that I had won.
 
 My estimate of nimble-beacon for this outcome was about $1.55M, give or take $35k. His balance on the board on December 7 was $1,521,133, inside that range.
 
